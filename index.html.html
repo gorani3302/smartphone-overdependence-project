@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스크롤을 멈추면, 선택이 시작된다</title>
+<style>
+:root{--ink:#18212f;--muted:#667085;--line:#e7eaf0;--bg:#f5f7fb;--purple:#6958d8;--purple2:#eeeaff;--red:#ff5b70;--green:#17845d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif;line-height:1.55}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1120px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:900;letter-spacing:-.5px}.brand span{color:var(--purple)}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button,.tab{border:0;background:transparent;padding:10px 13px;border-radius:10px;color:var(--muted);font-weight:700;cursor:pointer}nav button.active,nav button:hover{background:var(--purple2);color:var(--purple)}
+main{max-width:1120px;margin:36px auto;padding:0 22px 80px}
+.hero{padding:48px 42px;border-radius:24px;background:linear-gradient(125deg,#211d48,#5745a9 65%,#8877e9);color:white;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #ffffff33;border-radius:50%;right:-50px;top:-100px;box-shadow:0 0 0 35px #ffffff0d,0 0 0 75px #ffffff0a}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;opacity:.8}.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.15;letter-spacing:-1.8px;max-width:720px;margin:16px 0}.hero p{max-width:650px;color:#e7e3ff}.hero .tag{display:inline-block;margin-top:14px;padding:7px 12px;border:1px solid #ffffff66;border-radius:30px;font-size:13px}
+.intro{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 48px}.intro article,.panel,.info-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}.intro b{display:block;font-size:16px;margin-bottom:5px}.intro p{margin:0;color:var(--muted);font-size:14px}
+.section{margin:54px 0;scroll-margin-top:90px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:20px}.kicker{font-size:12px;color:var(--purple);font-weight:900;letter-spacing:1.4px}.section h2{font-size:30px;letter-spacing:-.8px;margin:4px 0}.sub{color:var(--muted);margin:0;max-width:680px}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:20px;align-items:start}
+.phone{max-width:460px;margin:auto;background:#fff;border:1px solid #dfe3eb;border-radius:24px;overflow:hidden;box-shadow:0 12px 36px #1e293b0c}
+.phone-top{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.feed{padding:0 15px 16px}.post{border-bottom:1px solid var(--line);padding:16px 0}.post-head{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800}.avatar{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#f7b267,#e76f91,#8067d8)}
+.photo{height:178px;border-radius:13px;margin:12px 0 9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 12px #0005}
+.photo.one{background:linear-gradient(135deg,#f2a65a,#d85b76)}.photo.two{background:linear-gradient(135deg,#3b8d9b,#293d73)}.photo.three{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}.photo.four{background:linear-gradient(135deg,#34495e,#7f8c8d)}.photo.five{background:linear-gradient(135deg,#d97757,#f4c95d)}.photo.six{background:linear-gradient(135deg,#26736b,#a6c48a)}
+.post small{color:var(--muted)}.post-actions{font-size:13px;color:#475467;display:flex;gap:13px}
+.status{padding:12px 14px;background:#f8f7ff;border:1px solid #e4dfff;border-radius:12px;font-size:13px;color:#51439c;margin:14px 0}
+.primary,.secondary{border:0;border-radius:11px;padding:11px 15px;font-weight:800;cursor:pointer}.primary{background:var(--purple);color:white}.secondary{background:#f0f1f5;color:#344054}.primary:disabled{opacity:.4;cursor:not-allowed}
+.controls{display:flex;gap:8px;flex-wrap:wrap}.side-copy h3{margin:0 0 8px}.side-copy p,.side-copy li{font-size:14px;color:var(--muted)}.side-copy ul{padding-left:19px}.note{font-size:12px;color:var(--muted);margin-top:12px}
+.result{margin-top:15px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:16px;display:none}.result.show{display:block}.result h3{margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f7f7fb;color:#475467}td:first-child{font-weight:800;min-width:105px}.good{color:var(--green);font-weight:800}
+.video-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:20px}
+.player{background:#171923;color:white;border-radius:20px;padding:16px}.screen{height:245px;border-radius:13px;background:radial-gradient(circle at 70% 30%,#7965d9,#302d59 45%,#111827);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.play-icon{font-size:48px;background:#ffffff24;border:1px solid #ffffff55;border-radius:50%;width:82px;height:82px;display:grid;place-items:center}.screen-label{position:absolute;bottom:13px;left:15px;font-size:12px;color:#e4e4e7}.video-title{font-weight:800;margin:13px 0 3px}.video-meta{color:#aab0bf;font-size:12px}.queue{display:flex;gap:10px;align-items:center;margin-top:15px;padding-top:13px;border-top:1px solid #ffffff22}.queue-thumb{width:72px;height:48px;border-radius:8px;background:linear-gradient(135deg,#f0a35d,#b54d77);flex-shrink:0}.queue-text{font-size:13px;flex:1}.queue-text small{display:block;color:#aab0bf}.player-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.player .secondary{background:#343849;color:white}.choice{padding:18px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:15px}.choice h3{margin:0 0 8px}.choice p{font-size:14px;color:var(--muted)}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.metric{background:#f7f7fb;border-radius:12px;padding:13px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:22px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#10182899;z-index:20;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}.modal{background:white;border-radius:20px;padding:25px;max-width:440px;width:100%;box-shadow:0 20px 60px #0003}.modal h3{margin:0 0 8px}.modal p{color:var(--muted);font-size:14px}.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){.intro{grid-template-columns:1fr}.demo-grid,.video-layout{grid-template-columns:1fr}.hero{padding:34px 25px}.section-head{display:block}.metric-grid{grid-template-columns:1fr 1fr}nav button{padding:8px;font-size:12px}main{margin-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">PAUSE<span>/</span>PLAY</div><nav>
+<button class="active" data-go="top">프로젝트 소개</button><button data-go="scroll">무한 스크롤</button><button data-go="autoplay">자동 재생</button><button data-go="summary">이용 기록</button>
+</nav></div></header>
+<main id="top">
+<section class="hero">
+<div class="eyebrow">INTERFACE DESIGN EXHIBITION · HIGH SCHOOL PROJECT</div>
+<h1>스크롤을 멈추면,<br>선택이 시작된다.</h1>
+<p>편리함을 위해 설계된 기능이 때로는 사용자의 멈춤을 어렵게 만들 수 있습니다. 무한 스크롤과 자동 재생을 직접 체험하고, 스스로 이용을 조절할 수 있는 대안적 인터페이스를 살펴보세요.</p>
+<span class="tag">스마트폰 과의존 예방을 위한 대안적 인터페이스 설계</span>
+</section>
+<div class="intro">
+<article><b>01 · 문제 발견</b><p>끝이 보이지 않는 피드와 이어지는 영상은 이용 중단 시점을 놓치게 할 수 있습니다.</p></article>
+<article><b>02 · 대안 설계</b><p>콘텐츠의 경계를 보여주고 다음 행동을 사용자가 직접 선택하도록 바꿉니다.</p></article>
+<article><b>03 · 직접 체험</b><p>두 가지 인터페이스를 조작한 뒤 기존 방식과 개선 방식을 비교해 보세요.</p></article>
+</div>
+
+<section class="section" id="scroll">
+<div class="section-head"><div><div class="kicker">EXPERIENCE 01</div><h2>무한 스크롤 개선</h2><p class="sub">피드가 끝없이 이어지는 대신, 정해진 양의 콘텐츠를 확인하면 잠시 멈춤을 제안합니다.</p></div></div>
+<div class="demo-grid">
+<div class="phone">
+<div class="phone-top"><span>피드</span><span>⌕　♡</span></div>
+<div class="feed" id="feed">
+<div class="status" id="feedStatus">오늘의 추천 콘텐츠 6개를 준비했어요. 아래로 내려 확인해 보세요.</div>
+<div id="posts"></div>
+<div id="feedEnd" class="status" style="display:none;text-align:center">
+<strong>오늘 준비된 콘텐츠를 모두 확인했어요.</strong><br>잠시 쉬어갈까요?
+<div class="controls" style="justify-content:center;margin-top:10px"><button class="primary" onclick="showScrollResult()">확인하고 쉬기</button><button class="secondary" onclick="showScrollResult()">개선 효과 보기</button></div>
+</div>
+</div></div>
+<div class="side-copy panel">
+<h3>어떤 점이 달라졌을까요?</h3>
+<p>기존 방식에서는 화면을 내릴 때마다 새로운 게시물이 이어져 피드의 종료 지점을 파악하기 어려울 수 있습니다.</p>
+<ul><li>콘텐츠를 한 번에 6개까지만 제공</li><li>마지막 콘텐츠 뒤에 명확한 종료 안내 표시</li><li>이용을 계속할지 잠시 쉴지 직접 선택</li></ul>
+<p class="note">체험 방법: 피드 영역을 아래로 스크롤해 게시물 6개를 확인하세요.</p>
+<div class="controls"><button class="primary" onclick="resetFeed()">체험 처음부터</button><button class="secondary" onclick="showScrollResult()">개선 효과 비교</button></div>
+<div class="result" id="scrollResult"><h3>기존 방식과 개선 방식 비교</h3>
+<table><tr><th>비교 기준</th><th>기존 무한 스크롤</th><th>개선 인터페이스</th></tr>
+<tr><td>종료 지점</td><td>명확하지 않음</td><td class="good">정해진 콘텐츠 뒤 종료 안내</td></tr>
+<tr><td>중단 시점 인식</td><td>사용자가 직접 판단해야 함</td><td class="good">종료 지점을 시각적으로 제시</td></tr>
+<tr><td>다음 행동</td><td>계속 스크롤하기 쉬움</td><td class="good">휴식 또는 종료를 직접 선택</td></tr>
+<tr><td>기대 효과</td><td>이용이 길어질 가능성</td><td class="good">이용 조절을 돕는 단서 제공</td></tr></table>
+<p class="note">※ 개선 효과는 인터페이스의 설계 의도를 비교한 것입니다. 실제 과의존 감소 여부는 사용자 실험으로 별도 검증해야 합니다.</p></div>
+</div></div>
+</section>
+
+<section class="section" id="autoplay">
+<div class="section-head"><div><div class="kicker">EXPERIENCE 02</div><h2>자동 재생 개선</h2><p class="sub">영상이 끝난 뒤 다음 영상이 자동으로 시작되지 않습니다. 다음 콘텐츠를 볼지는 사용자가 결정합니다.</p></div></div>
+<div class="video-layout">
+<div class="player">
+<div class="screen" id="videoScreen"><div class="play-icon" id="playIcon">▶</div><div class="screen-label" id="videoLabel">영상 1 · 인터페이스와 선택</div></div>
+<div class="video-title" id="videoTitle">화면 속 선택권을 되찾는 방법</div><div class="video-meta" id="videoMeta">전시용 샘플 영상 · 1분 20초</div>
+<div class="queue"><div class="queue-thumb"></div><div class="queue-text">다음 영상<div><small id="nextTitle">추천 영상: 디지털 휴식 습관</small></div></div><span style="color:#c8c9d3;font-size:12px">자동 재생 꺼짐</span></div>
+<div class="player-controls"><button class="primary" id="finishVideo" onclick="finishCurrent()">영상 시청 완료</button><button class="secondary" onclick="resetVideo()">처음부터</button></div>
+<div class="choice" id="nextChoice" style="display:none;color:#18212f"><h3>영상이 끝났습니다</h3><p>다음 영상을 자동으로 재생하지 않습니다. 계속 시청할지 직접 선택해 주세요.</p><div class="controls"><button class="primary" onclick="playNext()">다음 영상 보기</button><button class="secondary" onclick="stopVideos()">시청 종료</button></div></div>
+</div>
+<div class="panel side-copy">
+<h3>자동 재생을 바꾸면?</h3>
+<p>기존 자동 재생은 한 영상이 끝난 뒤 다음 영상으로 자연스럽게 이어집니다. 사용자가 별도로 행동하지 않아도 시청이 계속될 수 있습니다.</p>
+<ul><li>영상 종료 후 재생을 멈춤</li><li>다음 영상의 제목을 미리 안내</li><li>‘다음 영상 보기’를 눌러야 재생</li></ul>
+<div class="result show" id="videoResult"><h3>기존 방식과 개선 방식 비교</h3>
+<table><tr><th>비교 기준</th><th>기존 자동 재생</th><th>개선 인터페이스</th></tr>
+<tr><td>영상 종료 후</td><td>다음 영상 자동 시작</td><td class="good">재생 중단</td></tr>
+<tr><td>사용자 개입</td><td>별도 조작이 없어도 이어짐</td><td class="good">직접 재생 버튼 선택</td></tr>
+<tr><td>선택권</td><td>시청 흐름이 자동으로 이어짐</td><td class="good">다음 시청 여부를 결정</td></tr>
+<tr><td>기대 효과</td><td>시청이 길어질 가능성</td><td class="good">시청 중단·조절 기회 제공</td></tr></table>
+<p class="note">※ 이 비교는 기능의 작동 방식에 대한 분석이며, 실제 이용시간 변화는 별도 측정이 필요합니다.</p></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="summary">
+<div class="section-head"><div><div class="kicker">YOUR SESSION</div><h2>나의 체험 기록</h2><p class="sub">전시를 마치면 이번 페이지에서 확인한 콘텐츠 수와 체험 시간을 확인할 수 있습니다.</p></div></div>
+<div class="panel">
+<div class="metric-grid"><div class="metric"><span>체험 경과 시간</span><strong id="timeValue">00:00</strong></div><div class="metric"><span>확인한 피드 콘텐츠</span><strong id="postValue">0개</strong></div><div class="metric"><span>완료한 영상</span><strong id="videoValue">0개</strong></div></div>
+<p class="sub" style="font-size:13px">이 기록은 이 웹 전시 안에서의 체험 시간과 조작 횟수만을 집계합니다. 실제 스마트폰 전체 사용시간을 측정하거나 수집하지 않습니다.</p>
+<div class="controls" style="margin-top:16px"><button class="primary" onclick="showSummary()">전시 체험 종료</button><button class="secondary" onclick="resetAll()">기록 초기화</button></div>
+<div class="result" id="finalSummary"><h3>체험을 마쳤습니다</h3><p id="finalText"></p><p class="note">이번 체험을 통해 어떤 인터페이스가 이용 중단 시점을 인식하고 선택하는 데 도움이 되었는지 생각해 보세요.</p></div>
+</div>
+</section>
+</main>
+<footer>PAUSE/PLAY · 스마트폰 과의존 예방을 위한 대안적 인터페이스 설계 전시</footer>
+
+<div class="modal-backdrop" id="pauseModal"><div class="modal"><div class="kicker">FEED COMPLETE</div><h3>현재까지의 콘텐츠를 모두 확인했습니다.</h3><p>잠시 쉬어갈까요? 정해진 콘텐츠를 모두 확인했어요. 여기서 멈추거나 체험을 이어갈 수 있습니다.</p><div class="modal-actions"><button class="secondary" onclick="closePause()">계속 둘러보기</button><button class="primary" onclick="showScrollResult();closePause()">잠시 쉬고 비교하기</button></div></div></div>
+<script>
+const items=[
+["오늘의 작은 영감","일상의 순간을 천천히 바라보는 연습","one","MOMENT"],
+["새로운 풍경 발견","익숙한 길에서도 새로운 장면을 찾아보세요","two","EXPLORE"],
+["색으로 기록한 하루","좋아하는 색 하나가 기분을 바꾸기도 해요","three","COLOR"],
+["집중을 위한 작은 습관","한 번에 한 가지에 집중해 보는 시간","four","FOCUS"],
+["오늘의 발견","관심 있는 주제를 깊이 살펴보세요","five","DISCOVER"],
+["잠깐의 여유","화면에서 눈을 떼고 주변을 둘러보세요","six","PAUSE"]];
+let viewed=0, completedVideos=0, videoIndex=0, started=Date.now(), pauseShown=false;
+const posts=document.getElementById("posts");
+function renderPosts(){posts.innerHTML=items.slice(0,viewed).map((x,i)=>`<article class="post"><div class="post-head"><div class="avatar"></div>daily.archive <span style="margin-left:auto;color:#98a2b3">•••</span></div><div class="photo ${x[2]}">${x[3]}</div><div class="post-actions">♡　◯　↗</div><p style="font-size:13px;margin:7px 0"><b>${x[0]}</b>　${x[1]}</p><small>${i+1}번째 콘텐츠 · 전시용 예시</small></article>`).join("");}
+function updateFeed(){renderPosts();document.getElementById("feedStatus").textContent=`콘텐츠 ${viewed}/6개 확인`;document.getElementById("postValue").textContent=viewed+"개";if(viewed===6){document.getElementById("feedEnd").style.display="block";if(!pauseShown){pauseShown=true;document.getElementById("pauseModal").classList.add("show")}}else{document.getElementById("feedEnd").style.display="none"}}
+function resetFeed(){viewed=0;pauseShown=false;document.getElementById("pauseModal").classList.remove("show");updateFeed();document.getElementById("feedStatus").textContent="오늘의 추천 콘텐츠 6개를 준비했어요. 아래로 내려 확인해 보세요.";document.getElementById("scrollResult").classList.remove("show")}
+function closePause(){document.getElementById("pauseModal").classList.remove("show")}
+function showScrollResult(){document.getElementById("scrollResult").classList.add("show");document.getElementById("scrollResult").scrollIntoView({behavior:"smooth",block:"nearest"})}
+document.getElementById("feed").addEventListener("scroll",()=>{const el=document.getElementById("feed");if(viewed<6 && el.scrollTop+el.clientHeight>=el.scrollHeight-35){viewed=Math.min(6,viewed+1);updateFeed()}});
+function finishCurrent(){if(videoIndex===0){completedVideos=Math.max(completedVideos,1);document.getElementById("videoValue").textContent=completedVideos+"개";document.getElementById("nextChoice").style.display="block";document.getElementById("finishVideo").disabled=true;document.getElementById("videoLabel").textContent="영상 종료 · 다음 영상 선택 대기"}else{completedVideos=Math.max(completedVideos,2);document.getElementById("videoValue").textContent=completedVideos+"개";document.getElementById("nextChoice").innerHTML="<h3>시청을 마쳤습니다</h3><p>다음 영상은 자동으로 재생되지 않습니다. 체험을 종료하거나 처음부터 다시 볼 수 있습니다.</p>";document.getElementById("nextChoice").style.display="block";document.getElementById("finishVideo").disabled=true}}
+function playNext(){videoIndex=1;document.getElementById("videoTitle").textContent="디지털 휴식 습관 만들기";document.getElementById("videoLabel").textContent="영상 2 · 디지털 휴식 습관";document.getElementById("nextTitle").textContent="다음 영상 없음";document.getElementById("nextChoice").style.display="none";document.getElementById("finishVideo").disabled=false;document.getElementById("videoValue").textContent=completedVideos+"개"}
+function stopVideos(){document.getElementById("nextChoice").innerHTML="<h3>시청을 종료했습니다</h3><p>다음 영상은 재생되지 않았습니다. 사용자가 직접 시청을 멈췄습니다.</p>";document.getElementById("nextChoice").style.display="block"}
+function resetVideo(){videoIndex=0;completedVideos=0;document.getElementById("videoValue").textContent="0개";document.getElementById("videoTitle").textContent="화면 속 선택권을 되찾는 방법";document.getElementById("videoLabel").textContent="영상 1 · 인터페이스와 선택";document.getElementById("nextTitle").textContent="추천 영상: 디지털 휴식 습관";document.getElementById("nextChoice").style.display="none";document.getElementById("finishVideo").disabled=false}
+function showSummary(){let seconds=Math.floor((Date.now()-started)/1000);document.getElementById("finalText").textContent=`이번 전시에서 ${viewed}개의 피드 콘텐츠와 ${completedVideos}개의 영상을 확인했습니다. 체험 시간은 ${formatTime(seconds)}입니다.`;document.getElementById("finalSummary").classList.add("show")}
+function formatTime(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function resetAll(){started=Date.now();resetFeed();resetVideo();document.getElementById("finalSummary").classList.remove("show")}
+setInterval(()=>{document.getElementById("timeValue").textContent=formatTime(Math.floor((Date.now()-started)/1000))},1000);
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.go).scrollIntoView({behavior:"smooth"})}));
+updateFeed();
+</script>
+</body></html>
